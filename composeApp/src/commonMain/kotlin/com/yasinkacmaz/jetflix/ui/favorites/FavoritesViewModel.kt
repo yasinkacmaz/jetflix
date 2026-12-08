@@ -11,7 +11,7 @@ class FavoritesViewModel(favoritesDataStore: FavoritesDataStore) : ViewModel() {
         .map { it.toList() }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList(),
         )
 }
