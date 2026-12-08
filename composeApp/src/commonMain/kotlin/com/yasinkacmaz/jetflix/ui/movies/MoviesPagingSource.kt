@@ -5,6 +5,7 @@ import com.yasinkacmaz.jetflix.ui.filter.FilterDataStore
 import com.yasinkacmaz.jetflix.ui.filter.MovieRequestOptionsMapper
 import com.yasinkacmaz.jetflix.ui.movies.movie.Movie
 import com.yasinkacmaz.jetflix.ui.movies.movie.MovieMapper
+import com.yasinkacmaz.jetflix.util.runSuspendCatching
 import kotlinx.coroutines.flow.first
 
 class MoviesPagingSource(
@@ -14,7 +15,7 @@ class MoviesPagingSource(
     private val movieRequestOptionsMapper: MovieRequestOptionsMapper,
 ) {
 
-    suspend fun load(page: Int, searchQuery: String = ""): LoadResult = try {
+    suspend fun load(page: Int, searchQuery: String = ""): LoadResult = runSuspendCatching {
         val options = movieRequestOptionsMapper.map(filterDataStore.filterState.first())
         val moviesResponse = if (searchQuery.isNotBlank()) {
             movieService.search(page, searchQuery)
@@ -27,11 +28,11 @@ class MoviesPagingSource(
             isLastPage = page >= moviesResponse.totalPages,
             error = null,
         )
-    } catch (exception: Exception) {
+    }.getOrElse { error ->
         LoadResult(
             movies = emptyList(),
             isLastPage = false,
-            error = exception,
+            error = error,
         )
     }
 

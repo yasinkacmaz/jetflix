@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yasinkacmaz.jetflix.data.service.ConfigurationService
 import com.yasinkacmaz.jetflix.util.PlatformInfo
+import com.yasinkacmaz.jetflix.util.runSuspendCatching
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -43,14 +44,13 @@ class SettingsViewModel(
 
     private fun fetchLanguages() = viewModelScope.launch {
         uiState.update { it.copy(showLoading = true) }
-        val languages = buildList<Language> {
-            try {
+        val languages = runSuspendCatching {
+            buildList {
                 addAll(configurationService.fetchLanguages().sortedBy(Language::englishName))
                 removeAll { it.iso6391 == defaultLanguage.iso6391 }
                 add(0, defaultLanguage)
-            } catch (_: Exception) {
             }
-        }
+        }.getOrDefault(emptyList())
         uiState.update { it.copy(showLoading = false, languages = languages) }
     }
 
