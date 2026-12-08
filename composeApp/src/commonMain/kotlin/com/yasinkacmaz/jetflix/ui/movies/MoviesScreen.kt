@@ -34,7 +34,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasinkacmaz.jetflix.LocalDarkTheme
 import com.yasinkacmaz.jetflix.LocalNavigator
 import com.yasinkacmaz.jetflix.ui.common.Error
@@ -90,10 +90,10 @@ fun MoviesScreen(
 ) {
     var openBottomSheet by rememberSaveable { mutableStateOf(false) }
     val navigator = LocalNavigator.current
-    val filterState = filterViewModel.filterState.collectAsState().value
-    val searchQuery = moviesViewModel.searchQuery.collectAsState()
-    val movies = moviesViewModel.movies.collectAsState().value
-    val pagingState = moviesViewModel.pagingState.collectAsState().value
+    val filterState = filterViewModel.filterState.collectAsStateWithLifecycle().value
+    val searchQuery = moviesViewModel.searchQuery.collectAsStateWithLifecycle()
+    val movies = moviesViewModel.movies.collectAsStateWithLifecycle().value
+    val pagingState = moviesViewModel.pagingState.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {

@@ -3,7 +3,6 @@ package com.yasinkacmaz.jetflix
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -12,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasinkacmaz.jetflix.ui.navigation.BrowserHistory
 import com.yasinkacmaz.jetflix.ui.navigation.JetflixNavigator
 import com.yasinkacmaz.jetflix.ui.navigation.Screen
@@ -43,7 +43,7 @@ fun JetflixApp(
     browserHistory.Sync(backStack, navigator)
 
     val themeDataStore: ThemeDataStore = koinInject()
-    val themePreference by themeDataStore.themePreference.collectAsState(ThemePreference.SYSTEM_DEFAULT)
+    val themePreference by themeDataStore.themePreference.collectAsStateWithLifecycle(ThemePreference.SYSTEM_DEFAULT)
     val systemInDark = isSystemInDarkTheme()
     val isDarkTheme = when (themePreference) {
         ThemePreference.DARK -> true

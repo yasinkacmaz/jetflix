@@ -19,11 +19,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasinkacmaz.jetflix.LocalNavigator
 import com.yasinkacmaz.jetflix.ui.movies.movie.MovieItem
 import com.yasinkacmaz.jetflix.ui.navigation.Screen
@@ -58,7 +58,7 @@ fun FavoritesScreen(favoritesViewModel: FavoritesViewModel) {
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.systemBars,
     ) { contentPadding ->
-        val favorites by favoritesViewModel.favorites.collectAsState()
+        val favorites by favoritesViewModel.favorites.collectAsStateWithLifecycle()
         if (favorites.isEmpty()) {
             Box(
                 modifier = Modifier
