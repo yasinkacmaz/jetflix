@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.yasinkacmaz.jetflix.data.service.PersonService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(
@@ -15,21 +14,21 @@ class ProfileViewModel(
     private val profileMapper: ProfileMapper,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProfileUiState())
-    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<ProfileUiState>
+        field = MutableStateFlow(ProfileUiState())
 
     init {
         fetchProfile(personId)
     }
 
     private fun fetchProfile(personId: Int) = viewModelScope.launch {
-        _uiState.value = _uiState.value.copy(loading = true, error = null)
-        _uiState.value = try {
+        uiState.value = uiState.value.copy(loading = true, error = null)
+        uiState.value = try {
             val profileResponse = personService.profile(personId)
             val profile = profileMapper.map(profileResponse)
-            _uiState.value.copy(profile = profile, loading = false)
+            uiState.value.copy(profile = profile, loading = false)
         } catch (exception: Exception) {
-            _uiState.value.copy(error = exception, loading = false)
+            uiState.value.copy(error = exception, loading = false)
         }
     }
 

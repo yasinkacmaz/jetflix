@@ -14,7 +14,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class MovieDetailViewModel(
@@ -26,22 +25,22 @@ class MovieDetailViewModel(
     private val favoritesDataStore: FavoritesDataStore,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MovieDetailUiState())
-    val uiState: StateFlow<MovieDetailUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<MovieDetailUiState>
+        field = MutableStateFlow(MovieDetailUiState())
 
     init {
         fetchMovieDetail(movieId = movieId)
     }
 
     private fun fetchMovieDetail(movieId: Int) = viewModelScope.launch {
-        _uiState.value = _uiState.value.copy(loading = true, error = null)
-        _uiState.value = try {
+        uiState.value = uiState.value.copy(loading = true, error = null)
+        uiState.value = try {
             coroutineScope {
                 val movieDetailResponse = async { movieService.fetchMovieDetail(movieId) }
                 val creditsResponse = async { movieService.fetchMovieCredits(movieId) }
                 val imagesResponse = async { movieService.fetchMovieImages(movieId) }
                 val isFavorite = async { favoritesDataStore.isFavorite(movieId) }
-                _uiState.value.copy(
+                uiState.value.copy(
                     movieDetail = movieDetailMapper.map(movieDetailResponse.await()),
                     credits = creditsMapper.map(creditsResponse.await()),
                     images = imageMapper.map(imagesResponse.await()),
@@ -50,13 +49,13 @@ class MovieDetailViewModel(
                 )
             }
         } catch (exception: Exception) {
-            _uiState.value.copy(error = exception, loading = false)
+            uiState.value.copy(error = exception, loading = false)
         }
     }
 
     fun onFavoriteClicked() {
         viewModelScope.launch {
-            val movieDetail = _uiState.value.movieDetail ?: return@launch
+            val movieDetail = uiState.value.movieDetail ?: return@launch
 
             val isFavorite = favoritesDataStore.isFavorite(movieId)
             if (isFavorite) {
@@ -72,7 +71,7 @@ class MovieDetailViewModel(
                 )
                 favoritesDataStore.addToFavorites(movie)
             }
-            _uiState.value = _uiState.value.copy(isFavorite = !isFavorite)
+            uiState.value = uiState.value.copy(isFavorite = !isFavorite)
         }
     }
 
