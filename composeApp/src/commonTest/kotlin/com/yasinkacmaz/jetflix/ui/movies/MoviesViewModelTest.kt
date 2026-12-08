@@ -68,7 +68,7 @@ class MoviesViewModelTest : ViewModelTest() {
         val query = "query"
         moviesViewModel.onSearch(query)
 
-        moviesViewModel.searchQuery.value shouldBe query
+        moviesViewModel.uiState.value.searchQuery shouldBe query
     }
 
     private fun createViewModel() = MoviesViewModel(filterDataStore, languageDataStore, moviesPagingSource)
