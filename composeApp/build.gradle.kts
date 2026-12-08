@@ -19,7 +19,11 @@ kotlin {
     android {
         namespace = "$applicationPackageName.shared"
         minSdk = 28
-        compileSdk = 37
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
 
         androidResources {
             enable = true
@@ -101,7 +105,6 @@ kotlin {
 
         getByName("desktopMain") {
             dependencies {
-                implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(libs.ktor.client.okhttp)
             }

@@ -19,7 +19,11 @@ kotlin {
 
 android {
     namespace = applicationName
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = applicationName
