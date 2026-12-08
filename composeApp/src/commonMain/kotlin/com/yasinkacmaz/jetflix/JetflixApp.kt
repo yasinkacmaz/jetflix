@@ -1,6 +1,15 @@
 package com.yasinkacmaz.jetflix
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -10,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasinkacmaz.jetflix.ui.navigation.BrowserHistory
 import com.yasinkacmaz.jetflix.ui.navigation.JetflixNavigator
@@ -55,7 +65,15 @@ fun JetflixApp(
         LocalDarkTheme provides isDarkTheme,
     ) {
         JetflixTheme(isDarkTheme = isDarkTheme) {
-            SetupNavDisplay(backStack = backStack, onBack = { navigator.navigateUp() })
+            // Keeps every screen out of a display cutout on the left or right edge (landscape).
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+            ) {
+                SetupNavDisplay(backStack = backStack, onBack = { navigator.navigateUp() })
+            }
         }
     }
 }
