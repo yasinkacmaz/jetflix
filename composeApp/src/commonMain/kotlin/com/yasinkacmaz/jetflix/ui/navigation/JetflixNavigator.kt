@@ -10,12 +10,6 @@ class JetflixNavigator(private val backStack: MutableList<Screen>) {
         }
     }
 
-    fun navigateSingleTop(screen: Screen) {
-        if (backStack.lastOrNull() != screen) {
-            backStack.add(screen)
-        }
-    }
-
     fun navigateAndClear(screen: Screen) {
         backStack.clear()
         backStack.add(screen)
