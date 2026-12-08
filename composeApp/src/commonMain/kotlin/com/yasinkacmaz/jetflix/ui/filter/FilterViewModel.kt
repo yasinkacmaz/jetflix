@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.yasinkacmaz.jetflix.data.service.MovieService
 import com.yasinkacmaz.jetflix.ui.filter.genres.GenreUiModelMapper
 import com.yasinkacmaz.jetflix.ui.settings.LanguageDataStore
+import com.yasinkacmaz.jetflix.util.runSuspendCatching
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,7 +29,8 @@ class FilterViewModel(
 
     private fun listenFilterStateChanges() = viewModelScope.launch {
         val genresFlow = languageDataStore.languageCode.map {
-            runCatching { movieService.fetchGenres().genres.map(genreUiModelMapper::map) }.getOrDefault(emptyList())
+            runSuspendCatching { movieService.fetchGenres().genres.map(genreUiModelMapper::map) }
+                .getOrDefault(emptyList())
         }
 
         combine(filterDataStore.filterState, genresFlow) { filterState, genres -> filterState.copy(genres = genres) }
