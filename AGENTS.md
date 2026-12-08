@@ -39,6 +39,8 @@ UI Layer (Compose) ←→ ViewModel ←→ Repository ←→ DataSource (Local/R
 **Simple Screens:** MVVM with `MutableStateFlow` and `.update { ... }`.
 **Navigation:** Navigation 3 type-safe sealed class/interface routes with `@Serializable` implementing `NavKey`.
 **Mappers:** Functional interfaces/mappers for explicit layer-to-layer data transformation.
+**Error Handling:** Wrap suspend calls that can fail with `runSuspendCatching` (`util/Coroutines.kt`). Never use `catch (e: Exception)` or `runCatching` around suspend code; they swallow `CancellationException`.
+**Dispatchers:** Common code never references `Dispatchers.*` directly; inject `AppDispatchers` (`main`, `default`). Only platform DI modules may pick a platform dispatcher (e.g. `Dispatchers.IO` for the DataStore scope, which does not exist on Wasm).
 
 ## Compiler Options & Warnings Treatment
 **Strict Warnings as Errors:** All Kotlin compilation tasks treat warnings as errors (`allWarningsAsErrors.set(true)`).
