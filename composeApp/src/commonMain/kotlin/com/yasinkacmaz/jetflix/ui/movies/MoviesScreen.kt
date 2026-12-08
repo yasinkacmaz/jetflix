@@ -89,6 +89,37 @@ fun MoviesScreen(
     val navigator = LocalNavigator.current
     val filterState = filterViewModel.filterState.collectAsStateWithLifecycle().value
     val uiState = moviesViewModel.uiState.collectAsStateWithLifecycle().value
+
+    MoviesScreenContent(
+        uiState = uiState,
+        onSearch = moviesViewModel::onSearch,
+        onLoadMore = moviesViewModel::loadMore,
+        onRetryClicked = moviesViewModel::retry,
+        onFilterClicked = { openBottomSheet = true },
+        onMovieClicked = { movieId ->
+            if (onMovieSelect != null) {
+                onMovieSelect(movieId)
+            } else {
+                navigator.navigate(Screen.MovieDetail(movieId))
+            }
+        },
+    )
+
+    if (openBottomSheet) {
+        FilterBottomSheet(filterState, { openBottomSheet = false }, filterViewModel::onFilterStateChanged)
+    }
+}
+
+@Composable
+fun MoviesScreenContent(
+    uiState: MoviesUiState,
+    onSearch: (String) -> Unit = {},
+    onLoadMore: () -> Unit = {},
+    onRetryClicked: () -> Unit = {},
+    onFilterClicked: () -> Unit = {},
+    onMovieClicked: (Int) -> Unit = {},
+) {
+    val navigator = LocalNavigator.current
     val movies = uiState.movies
     val pagingState = uiState.pagingState
 
@@ -101,13 +132,13 @@ fun MoviesScreen(
                     .padding(bottom = MaterialTheme.spacing.s),
             ) {
                 JetflixAppBar(onSettingsClicked = { navigator.navigate(Screen.Settings) })
-                JetflixSearchBar(uiState.searchQuery, moviesViewModel::onSearch)
+                JetflixSearchBar(uiState.searchQuery, onSearch)
             }
         },
         floatingActionButton = {
             AnimatedVisibility(visible = uiState.searchQuery.isBlank()) {
                 FloatingActionButton(
-                    onClick = { openBottomSheet = true },
+                    onClick = onFilterClicked,
                     content = {
                         Icon(
                             painter = painterResource(Res.drawable.filter_list),
@@ -126,14 +157,6 @@ fun MoviesScreen(
                 }
             }
 
-            val navigator = LocalNavigator.current
-            val onMovieClicked: (Int) -> Unit = { movieId ->
-                if (onMovieSelect != null) {
-                    onMovieSelect(movieId)
-                } else {
-                    navigator.navigate(Screen.MovieDetail(movieId))
-                }
-            }
             LazyVerticalGrid(
                 modifier = Modifier
                     .fillMaxSize()
@@ -181,7 +204,7 @@ fun MoviesScreen(
                                 Error(
                                     modifier = modifier,
                                     message = stringResource(Res.string.unable_to_fetch_movies),
-                                    onRetryClicked = moviesViewModel::retry,
+                                    onRetryClicked = onRetryClicked,
                                 )
                             }
                         }
@@ -203,15 +226,11 @@ fun MoviesScreen(
 
             LaunchedEffect(shouldLoadMore.value) {
                 if (shouldLoadMore.value) {
-                    moviesViewModel.loadMore()
+                    onLoadMore()
                 }
             }
         },
     )
-
-    if (openBottomSheet) {
-        FilterBottomSheet(filterState, { openBottomSheet = false }, filterViewModel::onFilterStateChanged)
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

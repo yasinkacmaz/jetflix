@@ -37,6 +37,7 @@ UI Layer (Compose) ←→ ViewModel ←→ Repository ←→ DataSource (Local/R
 
 ### State & Logic Realization
 **Simple Screens:** MVVM with `MutableStateFlow` and `.update { ... }`.
+**Route/Content Split:** A screen has a route composable that owns the ViewModel (`MoviesScreen(moviesViewModel = koinViewModel())`: collects state, wires navigation) and a stateless content composable that takes state and lambdas with defaults (`MoviesScreenContent(uiState, onSearch = {}, ...)`). UI tests and previews render the content composable, so they need no Koin.
 **Navigation:** Navigation 3 type-safe sealed class/interface routes with `@Serializable` implementing `NavKey`.
 **Mappers:** Functional interfaces/mappers for explicit layer-to-layer data transformation.
 **Error Handling:** Wrap suspend calls that can fail with `runSuspendCatching` (`util/Coroutines.kt`). Never use `catch (e: Exception)` or `runCatching` around suspend code; they swallow `CancellationException`.
