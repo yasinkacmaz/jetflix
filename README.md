@@ -26,3 +26,23 @@ Jetflix is a cross-platform movie listing app showcasing various UIs built using
 - [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel) - UI related data holder
 - [Ktor](https://github.com/ktorio/ktor) - Network operations
 - [TheMovieDb API](https://developers.themoviedb.org/3) - Movie data
+
+## Architecture
+
+One shared module (`composeApp`) holds all UI and logic; `androidApp` and `iosApp` are thin entry points.
+
+- **Layers:** Compose screen → ViewModel → service interface or feature data store → Ktor client or DataStore. There is no repository or use case layer; the app is small enough that ViewModels talk to the services directly.
+- **State management:** each ViewModel exposes one immutable UI state as a `StateFlow` and changes it with `update { }`. Screens collect it with `collectAsStateWithLifecycle`. On the movies screen, search text, filters and language are combined into one request flow and collected with `collectLatest`, so a new request cancels the previous one.
+- **Navigation:** Navigation 3 with `@Serializable` routes in a sealed interface. The back stack is a saved state list; on the web it is synced with the browser history.
+- **Error handling:** Ktor failures are mapped to `ApiError`. Suspend calls are wrapped with `runSuspendCatching`, which returns failures as a `Result` but rethrows coroutine cancellation.
+- **Dependency injection:** Koin, with one platform module per target for DataStore and platform info.
+
+## Testing
+
+- **What is tested:** ViewModels, data stores, mappers and the paging source (unit tests), stateless screen composables (Compose UI tests), and the Koin modules (a verification test).
+- **Approach:** fakes instead of mocks (`FakeMovieClient`, `FakeStringDataStore`). All test dispatchers share one scheduler, so tests control time with `advanceTimeBy` (for example search debounce and "a new search cancels the previous one").
+- **How to run:** `./gradlew desktopTest`. The tests live in `commonTest` and run on the desktop (JVM) target.
+
+## Adaptive layout
+
+On wide windows the main screen shows the movie list and the movie detail side by side with `ListDetailPaneScaffold`. The divider can be dragged, and the detail pane can be expanded to full screen. On compact windows the detail opens as its own screen. Grids use adaptive columns, so the number of columns follows the window width.
