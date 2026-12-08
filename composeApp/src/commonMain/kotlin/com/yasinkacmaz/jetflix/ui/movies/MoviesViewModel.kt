@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yasinkacmaz.jetflix.ui.filter.FilterDataStore
 import com.yasinkacmaz.jetflix.ui.filter.FilterState
-import com.yasinkacmaz.jetflix.ui.movies.movie.Movie
 import com.yasinkacmaz.jetflix.ui.settings.LanguageDataStore
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,6 +16,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,18 +28,8 @@ class MoviesViewModel(
     private val moviesPagingSource: MoviesPagingSource,
 ) : ViewModel() {
 
-    val pagingState: StateFlow<PagingState>
-        field = MutableStateFlow<PagingState>(PagingState.Initial)
-
-    // TODO: Replace with immutable collection
-    val movies: StateFlow<List<Movie>>
-        field = MutableStateFlow<MutableList<Movie>>(mutableListOf())
-
-    val searchQuery: StateFlow<String>
-        field = MutableStateFlow("")
-
-    private var currentPage = 1
-    private var isLastPage = false
+    val uiState: StateFlow<MoviesUiState>
+        field = MutableStateFlow(MoviesUiState())
 
     @VisibleForTesting
     val searchQueryChanges = MutableSharedFlow<String>()
@@ -70,16 +60,15 @@ class MoviesViewModel(
             .drop(1)
             .distinctUntilChanged()
             .collectLatest {
-                pagingState.value = PagingState.Refreshing
-                currentPage = 1
-                isLastPage = false
-                fetchMovies(currentPage)
+                uiState.update { it.copy(pagingState = PagingState.Refreshing) }
+                fetchMovies(page = 1)
                 selectedLanguageChanges.emit(Unit)
             }
     }
 
     private fun listenSearchQueryChanges() {
-        searchQuery
+        uiState.map { it.searchQuery }
+            .distinctUntilChanged()
             .runningReduce { previousQuery, newQuery ->
                 val isEmptySearch = previousQuery.isEmpty() && newQuery.isBlank()
                 val isSearchTooShort = previousQuery.isBlank() && newQuery.length < SEARCH_MINIMUM_LENGTH
@@ -92,28 +81,24 @@ class MoviesViewModel(
     }
 
     fun onSearch(query: String) {
-        viewModelScope.launch {
-            searchQuery.emit(query)
-        }
+        uiState.update { it.copy(searchQuery = query) }
     }
 
     private fun loadInitialData() {
-        pagingState.value = PagingState.Loading
-        currentPage = 1
-        isLastPage = false
-        fetchMovies(currentPage)
+        uiState.update { it.copy(pagingState = PagingState.Loading) }
+        fetchMovies(page = 1)
     }
 
     fun loadMore() {
-        if (pagingState.value is PagingState.Loading || isLastPage) return
+        val state = uiState.value
+        if (state.pagingState is PagingState.Loading || state.isLastPage) return
 
-        pagingState.value = PagingState.Loading
-        val nextPage = currentPage + 1
-        fetchMovies(nextPage)
+        uiState.update { it.copy(pagingState = PagingState.Loading) }
+        fetchMovies(state.page + 1)
     }
 
     fun retry() {
-        if (movies.value.isEmpty()) {
+        if (uiState.value.movies.isEmpty()) {
             loadInitialData()
         } else {
             loadMore()
@@ -121,43 +106,32 @@ class MoviesViewModel(
     }
 
     fun refresh() {
-        viewModelScope.launch {
-            pagingState.value = PagingState.Refreshing
-            currentPage = 1
-            isLastPage = false
-            fetchMovies(currentPage)
-        }
+        uiState.update { it.copy(pagingState = PagingState.Refreshing) }
+        fetchMovies(page = 1)
     }
 
     private fun fetchMovies(page: Int) {
         viewModelScope.launch {
-            val loadResult = moviesPagingSource.load(page, searchQuery.value)
-            pagingState.value = if (loadResult.error != null) {
-                PagingState.Error(loadResult.error)
-            } else {
-                PagingState.Success
-            }
-            if (loadResult.movies.isNotEmpty()) {
-                movies.update { currentItems ->
-                    val combined = if (page == 1) {
-                        loadResult.movies
-                    } else {
-                        currentItems + loadResult.movies
-                    }
-                    combined.distinctBy { it.id }.toMutableList()
+            val loadResult = moviesPagingSource.load(page, uiState.value.searchQuery)
+            uiState.update { state ->
+                val pagingState = if (loadResult.error != null) {
+                    PagingState.Error(loadResult.error)
+                } else {
+                    PagingState.Success
                 }
-                currentPage = page
-                isLastPage = loadResult.isLastPage
+                if (loadResult.movies.isEmpty()) {
+                    state.copy(pagingState = pagingState)
+                } else {
+                    val movies = if (page == 1) loadResult.movies else state.movies + loadResult.movies
+                    state.copy(
+                        movies = movies.distinctBy { it.id },
+                        pagingState = pagingState,
+                        page = page,
+                        isLastPage = loadResult.isLastPage,
+                    )
+                }
             }
         }
-    }
-
-    sealed class PagingState {
-        data object Initial : PagingState()
-        data object Loading : PagingState()
-        data object Success : PagingState()
-        data object Refreshing : PagingState()
-        data class Error(val error: Throwable) : PagingState()
     }
 
     companion object {

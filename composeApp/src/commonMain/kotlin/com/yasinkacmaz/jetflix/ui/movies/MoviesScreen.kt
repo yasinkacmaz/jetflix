@@ -91,9 +91,9 @@ fun MoviesScreen(
     var openBottomSheet by rememberSaveable { mutableStateOf(false) }
     val navigator = LocalNavigator.current
     val filterState = filterViewModel.filterState.collectAsStateWithLifecycle().value
-    val searchQuery = moviesViewModel.searchQuery.collectAsStateWithLifecycle()
-    val movies = moviesViewModel.movies.collectAsStateWithLifecycle().value
-    val pagingState = moviesViewModel.pagingState.collectAsStateWithLifecycle().value
+    val uiState = moviesViewModel.uiState.collectAsStateWithLifecycle().value
+    val movies = uiState.movies
+    val pagingState = uiState.pagingState
 
     Scaffold(
         topBar = {
@@ -104,11 +104,11 @@ fun MoviesScreen(
                     .padding(bottom = MaterialTheme.spacing.s),
             ) {
                 JetflixAppBar(onSettingsClicked = { navigator.navigate(Screen.Settings) })
-                JetflixSearchBar(searchQuery.value, moviesViewModel::onSearch)
+                JetflixSearchBar(uiState.searchQuery, moviesViewModel::onSearch)
             }
         },
         floatingActionButton = {
-            AnimatedVisibility(visible = searchQuery.value.isBlank()) {
+            AnimatedVisibility(visible = uiState.searchQuery.isBlank()) {
                 FloatingActionButton(
                     onClick = { openBottomSheet = true },
                     content = {
@@ -159,7 +159,7 @@ fun MoviesScreen(
                     }
 
                     when (pagingState) {
-                        is MoviesViewModel.PagingState.Loading -> {
+                        is PagingState.Loading -> {
                             item(span = fullWidthSpan) {
                                 val message = if (movies.isEmpty()) {
                                     Res.string.fetching_movies
@@ -177,7 +177,7 @@ fun MoviesScreen(
                             }
                         }
 
-                        is MoviesViewModel.PagingState.Error -> {
+                        is PagingState.Error -> {
                             item(span = fullWidthSpan) {
                                 val modifier = if (movies.isEmpty()) {
                                     Modifier.fillMaxSize()
@@ -203,8 +203,8 @@ fun MoviesScreen(
                     val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
                     movies.isNotEmpty() &&
                         lastVisibleItemIndex >= movies.size - 5 &&
-                        pagingState !is MoviesViewModel.PagingState.Loading &&
-                        pagingState !is MoviesViewModel.PagingState.Error
+                        pagingState !is PagingState.Loading &&
+                        pagingState !is PagingState.Error
                 }
             }
 
