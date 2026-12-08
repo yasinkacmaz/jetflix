@@ -19,8 +19,10 @@ class SettingsViewModel(
     private val platformInfo: PlatformInfo,
 ) : ViewModel() {
 
+    private val defaultLanguage = Language.default(platformInfo.languageCode)
+
     private val _uiState: MutableStateFlow<UiState> = MutableStateFlow(
-        UiState(versionName = platformInfo.appVersionName),
+        UiState(selectedLanguage = defaultLanguage, versionName = platformInfo.appVersionName),
     )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
@@ -45,8 +47,8 @@ class SettingsViewModel(
         val languages = buildList<Language> {
             try {
                 addAll(configurationService.fetchLanguages().sortedBy(Language::englishName))
-                removeAll { it.iso6391 == Language.default.iso6391 }
-                add(0, Language.default)
+                removeAll { it.iso6391 == defaultLanguage.iso6391 }
+                add(0, defaultLanguage)
             } catch (_: Exception) {
             }
         }
@@ -71,7 +73,7 @@ class SettingsViewModel(
     data class UiState(
         val showLoading: Boolean = false,
         val languages: List<Language> = emptyList(),
-        val selectedLanguage: Language = Language.default,
+        val selectedLanguage: Language,
         val themePreference: ThemePreference = ThemePreference.SYSTEM_DEFAULT,
         val versionName: String = "",
     )

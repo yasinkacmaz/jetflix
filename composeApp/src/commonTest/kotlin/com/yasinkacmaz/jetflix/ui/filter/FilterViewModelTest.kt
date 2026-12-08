@@ -8,6 +8,7 @@ import com.yasinkacmaz.jetflix.util.ViewModelTest
 import com.yasinkacmaz.jetflix.util.client.FakeMovieClient
 import com.yasinkacmaz.jetflix.util.json
 import com.yasinkacmaz.jetflix.util.test
+import com.yasinkacmaz.jetflix.util.testPlatformInfo
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 import kotlinx.coroutines.flow.first
@@ -18,7 +19,7 @@ class FilterViewModelTest : ViewModelTest() {
 
     private val fakeFilterDataStore = FakeStringDataStore()
     private val filterDataStore = FilterDataStore(json, fakeFilterDataStore)
-    private val languageDataStore = LanguageDataStore(json, FakeStringDataStore())
+    private val languageDataStore = LanguageDataStore(json, FakeStringDataStore(), testPlatformInfo)
     private val movieService = FakeMovieClient()
     private val genreUiModelMapper = GenreUiModelMapper()
     private val genreUiModel = genreUiModelMapper.map(movieService.genre)

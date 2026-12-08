@@ -9,6 +9,7 @@ import com.yasinkacmaz.jetflix.util.ViewModelTest
 import com.yasinkacmaz.jetflix.util.client.FakeMovieClient
 import com.yasinkacmaz.jetflix.util.json
 import com.yasinkacmaz.jetflix.util.test
+import com.yasinkacmaz.jetflix.util.testPlatformInfo
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
@@ -18,7 +19,7 @@ import kotlinx.coroutines.test.runTest
 class MoviesViewModelTest : ViewModelTest() {
     private val movieService = FakeMovieClient()
     private val filterDataStore = FilterDataStore(json, FakeStringDataStore())
-    private val languageDataStore = LanguageDataStore(json, FakeStringDataStore())
+    private val languageDataStore = LanguageDataStore(json, FakeStringDataStore(), testPlatformInfo)
     private val movieMapper = MovieMapper()
     private val movieRequestOptionsMapper = MovieRequestOptionsMapper()
     private val moviesPagingSource = MoviesPagingSource(
