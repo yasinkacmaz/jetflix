@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -29,15 +28,15 @@ class MoviesViewModel(
     private val moviesPagingSource: MoviesPagingSource,
 ) : ViewModel() {
 
-    private val _pagingState = MutableStateFlow<PagingState>(PagingState.Initial)
-    val pagingState: StateFlow<PagingState> = _pagingState.asStateFlow()
+    val pagingState: StateFlow<PagingState>
+        field = MutableStateFlow<PagingState>(PagingState.Initial)
 
     // TODO: Replace with immutable collection
-    private val _movies = MutableStateFlow<MutableList<Movie>>(mutableListOf())
-    val movies: StateFlow<List<Movie>> = _movies.asStateFlow()
+    val movies: StateFlow<List<Movie>>
+        field = MutableStateFlow<MutableList<Movie>>(mutableListOf())
 
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery = _searchQuery.asStateFlow()
+    val searchQuery: StateFlow<String>
+        field = MutableStateFlow("")
 
     private var currentPage = 1
     private var isLastPage = false
@@ -71,7 +70,7 @@ class MoviesViewModel(
             .drop(1)
             .distinctUntilChanged()
             .collectLatest {
-                _pagingState.value = PagingState.Refreshing
+                pagingState.value = PagingState.Refreshing
                 currentPage = 1
                 isLastPage = false
                 fetchMovies(currentPage)
@@ -80,7 +79,7 @@ class MoviesViewModel(
     }
 
     private fun listenSearchQueryChanges() {
-        _searchQuery
+        searchQuery
             .runningReduce { previousQuery, newQuery ->
                 val isEmptySearch = previousQuery.isEmpty() && newQuery.isBlank()
                 val isSearchTooShort = previousQuery.isBlank() && newQuery.length < SEARCH_MINIMUM_LENGTH
@@ -94,27 +93,27 @@ class MoviesViewModel(
 
     fun onSearch(query: String) {
         viewModelScope.launch {
-            _searchQuery.emit(query)
+            searchQuery.emit(query)
         }
     }
 
     private fun loadInitialData() {
-        _pagingState.value = PagingState.Loading
+        pagingState.value = PagingState.Loading
         currentPage = 1
         isLastPage = false
         fetchMovies(currentPage)
     }
 
     fun loadMore() {
-        if (_pagingState.value is PagingState.Loading || isLastPage) return
+        if (pagingState.value is PagingState.Loading || isLastPage) return
 
-        _pagingState.value = PagingState.Loading
+        pagingState.value = PagingState.Loading
         val nextPage = currentPage + 1
         fetchMovies(nextPage)
     }
 
     fun retry() {
-        if (_movies.value.isEmpty()) {
+        if (movies.value.isEmpty()) {
             loadInitialData()
         } else {
             loadMore()
@@ -123,7 +122,7 @@ class MoviesViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            _pagingState.value = PagingState.Refreshing
+            pagingState.value = PagingState.Refreshing
             currentPage = 1
             isLastPage = false
             fetchMovies(currentPage)
@@ -132,14 +131,14 @@ class MoviesViewModel(
 
     private fun fetchMovies(page: Int) {
         viewModelScope.launch {
-            val loadResult = moviesPagingSource.load(page, _searchQuery.value)
-            _pagingState.value = if (loadResult.error != null) {
+            val loadResult = moviesPagingSource.load(page, searchQuery.value)
+            pagingState.value = if (loadResult.error != null) {
                 PagingState.Error(loadResult.error)
             } else {
                 PagingState.Success
             }
             if (loadResult.movies.isNotEmpty()) {
-                _movies.update { currentItems ->
+                movies.update { currentItems ->
                     val combined = if (page == 1) {
                         loadResult.movies
                     } else {

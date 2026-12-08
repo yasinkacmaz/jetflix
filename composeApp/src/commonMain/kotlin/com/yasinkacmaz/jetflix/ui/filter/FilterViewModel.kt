@@ -7,7 +7,6 @@ import com.yasinkacmaz.jetflix.ui.filter.genres.GenreUiModelMapper
 import com.yasinkacmaz.jetflix.ui.settings.LanguageDataStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -20,8 +19,8 @@ class FilterViewModel(
     private val genreUiModelMapper: GenreUiModelMapper,
 ) : ViewModel() {
 
-    private val _filterState: MutableStateFlow<FilterState?> = MutableStateFlow(null)
-    val filterState: StateFlow<FilterState?> = _filterState.asStateFlow()
+    val filterState: StateFlow<FilterState?>
+        field = MutableStateFlow(null)
 
     init {
         listenFilterStateChanges()
@@ -33,7 +32,7 @@ class FilterViewModel(
         }
 
         combine(filterDataStore.filterState, genresFlow) { filterState, genres -> filterState.copy(genres = genres) }
-            .collect { updatedFilterState -> _filterState.update { updatedFilterState } }
+            .collect { updatedFilterState -> filterState.update { updatedFilterState } }
     }
 
     fun onFilterStateChanged(filterState: FilterState) {

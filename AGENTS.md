@@ -19,7 +19,7 @@ It displays movies, genres, filters, detailed cast & crew information, movie ima
 ### Formatting & Naming
 **Indentation:** 4 spaces. Max line length: 120 characters. Trailing commas allowed. End of line: LF.
 **Files:** PascalCase matching primary class name. Platform: `{FileName}.{platform}.kt`. Tests: `{ClassName}Test.kt`.
-**Composables:** PascalCase (`MoviesScreen`). Functions/Variables: camelCase. Constants: SCREAMING_SNAKE_CASE in companion objects. Private backing fields: Underscore prefix (`_uiState`).
+**Composables:** PascalCase (`MoviesScreen`). Functions/Variables: camelCase. Constants: SCREAMING_SNAKE_CASE in companion objects. Mutable state exposed as read-only: explicit backing field (`val uiState: StateFlow<UiState> field = MutableStateFlow(UiState())`), no underscore-prefixed pair.
 
 ### Package Organization
 *   `data/`: `remote/`, `local/`, `repository/`, `model/`, `mapper/`.
