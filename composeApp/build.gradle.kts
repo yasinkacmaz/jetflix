@@ -62,7 +62,7 @@ kotlin {
             implementation(libs.compose.windowsizeclass)
             implementation(libs.compose.adaptive)
             implementation(libs.compose.adaptive.layout)
-            implementation(libs.compose.adaptive.navigation)
+            implementation(libs.compose.adaptive.navigation3)
 
             // Navigation & DI
             implementation(libs.navigation3.runtime)

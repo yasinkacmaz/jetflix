@@ -85,7 +85,6 @@ private val fullWidthSpan: LazyGridItemSpanScope.() -> GridItemSpan = { GridItem
 fun MoviesScreen(
     moviesViewModel: MoviesViewModel = koinViewModel(),
     filterViewModel: FilterViewModel = koinViewModel(),
-    onMovieSelect: ((Int) -> Unit)? = null,
 ) {
     var openBottomSheet by rememberSaveable { mutableStateOf(false) }
     val navigator = LocalNavigator.current
@@ -99,11 +98,7 @@ fun MoviesScreen(
         onRetryClicked = moviesViewModel::retry,
         onFilterClicked = { openBottomSheet = true },
         onMovieClicked = { movieId ->
-            if (onMovieSelect != null) {
-                onMovieSelect(movieId)
-            } else {
-                navigator.navigate(Screen.MovieDetail(movieId))
-            }
+            navigator.navigateAndPopUpTo(Screen.MovieDetail(movieId), popUpTo = Screen.Movies)
         },
     )
 
