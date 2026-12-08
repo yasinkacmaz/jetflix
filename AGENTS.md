@@ -7,7 +7,7 @@ Keep responses concise, clarify uncertainty before coding, and match the existin
 
 ## Project Overview
 Jetflix is a multiplatform movie streaming & exploration application built with Compose Multiplatform.
-It displays movies, genres, filters, detailed cast & crew information, movie images, and allows managing favorites using an offline-first architecture.
+It displays movies, genres, filters, detailed cast & crew information, movie images, and allows managing favorites. Favorites and preferences are stored locally with DataStore; movie data always comes from the TMDB API (no offline cache).
 
 ### Core Concepts & Domain Features
 **Movie Catalog & Filtering:** Movies are fetched from TMDB API with real-time filtering, genre filtering, and custom sorting options.
@@ -22,7 +22,7 @@ It displays movies, genres, filters, detailed cast & crew information, movie ima
 **Composables:** PascalCase (`MoviesScreen`). Functions/Variables: camelCase. Constants: SCREAMING_SNAKE_CASE in companion objects. Mutable state exposed as read-only: explicit backing field (`val uiState: StateFlow<UiState> field = MutableStateFlow(UiState())`), no underscore-prefixed pair.
 
 ### Package Organization
-*   `data/`: `remote/`, `local/`, `repository/`, `model/`, `mapper/`.
+*   `data/`: `service/` (API interfaces), `client/` (Ktor implementations of the services), `remote/` (response models), `local/` (DataStore access), `error/` (API error mapping).
 *   `ui/`: Organized by `{feature}/` (e.g. `movies`, `moviedetail`, `favorites`, `profile`, `filter`) containing its own Screen, ViewModel, UiState, and mappers.
 
 ## Dependency Injection (Koin)
@@ -32,8 +32,9 @@ In Composables, use `koinViewModel()` or `koinInject()`. Differentiate parameter
 
 ## Architecture & Patterns
 ```
-UI Layer (Compose) ←→ ViewModel ←→ Repository ←→ DataSource (Local/Remote)
+UI Layer (Compose) ←→ ViewModel ←→ Service interface / feature DataStore ←→ Ktor client / LocalDataStore
 ```
+There is no repository or use case layer: ViewModels depend on service interfaces (`MovieService`) and feature data stores (`FilterDataStore`) directly. Tests replace them with fakes (`FakeMovieClient`, `FakeStringDataStore`).
 
 ### State & Logic Realization
 **Simple Screens:** MVVM with `MutableStateFlow` and `.update { ... }`.
@@ -60,7 +61,7 @@ UI Layer (Compose) ←→ ViewModel ←→ Repository ←→ DataSource (Local/R
 **Imports:** Import `VerticalDragHandle` from `androidx.compose.material3` (material3 core), *never* from adaptive layouts.
 
 ## Compose UI Stability
-**Compiler Reports:** The Compose compiler outputs diagnostic metrics inside `composeApp/build/compose_compiler/`. Force-regenerate these files by appending `clean` and the `--no-build-cache` flag (e.g., `./gradlew clean :composeApp:compileKotlinAndroidMain --no-build-cache`). Verify these reports after UI modifications to ensure no stability regressions (unstable parameters) are introduced.
+**Compiler Reports:** The Compose compiler outputs diagnostic metrics inside `composeApp/build/compose_compiler/`. Force-regenerate these files by appending `clean` and the `--no-build-cache` flag (e.g., `./gradlew clean :composeApp:compileAndroidMain --no-build-cache`). Verify these reports after UI modifications to ensure no stability regressions (unstable parameters) are introduced.
 **Stability Config:** Mark immutable external library classes (e.g. from `kotlinx-datetime`) as stable in the root `compose-stability-config.conf` configuration file.
 **Explicit Stability:** Annotate custom read-only UI state holder classes and DTOs with `@Immutable` to ensure they are statically treated as stable by the Compose compiler.
 
