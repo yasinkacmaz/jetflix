@@ -45,4 +45,4 @@ One shared module (`composeApp`) holds all UI and logic; `androidApp` and `iosAp
 
 ## Adaptive layout
 
-On wide windows the main screen shows the movie list and the movie detail side by side with `ListDetailPaneScaffold`. The divider can be dragged, and the detail pane can be expanded to full screen. On compact windows the detail opens as its own screen. Grids use adaptive columns, so the number of columns follows the window width.
+On wide windows the movie list and the movie detail are shown side by side by the Navigation 3 list-detail scene from Material adaptive; both are ordinary back stack entries. The divider can be dragged, and the detail pane can be expanded to full screen. On compact windows the detail opens as its own screen. Grids use adaptive columns, so the number of columns follows the window width.

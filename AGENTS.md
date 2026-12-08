@@ -51,13 +51,11 @@ There is no repository or use case layer: ViewModels depend on service interface
 ## Adaptive Layouts (Large Screen / Multi-Pane)
 
 **Size Classing:** Use `rememberWindowSizeClass()`. Filter layouts using `windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact` or `calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())` to isolate expanded screen branches.
-**Scaffold Selection:** Use `ListDetailPaneScaffold` for canonical master-detail (Movies list → MovieDetail) navigation on large displays.
-**Scaffold Invariants & Fixes:**
-*   *The Value Overload:* Always use the `value` parameter overload (e.g., `value = scaffoldNavigator.scaffoldValue`), **not** `scaffoldState`. This prevents layout breaking when components leave/re-enter the tree.
-*   *JetBrains KMP Resize Fix:* `rememberListDetailPaneScaffoldNavigator()` loses resize reactivity in KMP common. Always pass an explicit `scaffoldDirective` computed from `currentWindowAdaptiveInfoV2()`.
-*   *Android Crash Hazard (Content Keys):* The adaptive navigator saves state via Android Bundle/Parcelable. **Never** use a custom route class (e.g., `Screen.MovieDetail`) as the content key type. Use `String` as the navigator key type, and save your true `@Serializable` routes in a separate `rememberSaveable(stateSaver = RouteSaver)`.
-*   *Hiding/Blank Panes:* To fix a blank screen when resizing down to compact, check `scaffoldValue` in a `LaunchedEffect` and pop back to the List role if no item is selected.
-**Drag Ranges & Dimensions:** Clamp drag ranges inside `consumeDragDelta` using an explicit width calculated via `Modifier.onSizeChanged` (imported from `androidx.compose.ui.layout.onSizeChanged`). Only initialize expansion state if `maxHorizontalPartitions > 1`.
+**List-Detail:** The movies list and the movie detail are two Navigation 3 entries. `rememberListDetailSceneStrategy` from `adaptive-navigation3` shows them side by side on wide windows and one at a time on compact windows. Mark entries with `ListDetailSceneStrategy.listPane(detailPlaceholder = ...)` and `ListDetailSceneStrategy.detailPane()` in `NavGraph.kt`. Do **not** use `ListDetailPaneScaffold` with `rememberListDetailPaneScaffoldNavigator` directly; it needs its own saved state, content keys and blank-pane handling.
+**Scene Strategies:** Build the `sceneStrategies` list inside `remember`; `NavDisplay` recreates every scene when the list changes, which breaks pane animations during a window resize. Keep `shouldHandleSinglePaneLayout = true` so the scaffold animates between one and two panes. Values that entry content reads (e.g. `isMultiPane`) must come from a `State`, because entries are cached.
+**Selecting a Detail:** Open a movie from the list with `navigator.navigateAndPopUpTo(Screen.MovieDetail(id), popUpTo = Screen.Movies)`, so a newly selected movie replaces the one in the detail pane instead of stacking on top of it.
+**Full Screen Detail:** Pass a directive with `maxHorizontalPartitions = 1` to the strategy; the scene then falls back to a single pane.
+**Drag Ranges & Dimensions:** Clamp drag ranges inside `consumeDragDelta` using an explicit width calculated via `Modifier.onSizeChanged` (imported from `androidx.compose.ui.layout.onSizeChanged`). Only create the pane expansion state if `maxHorizontalPartitions > 1`.
 **Imports:** Import `VerticalDragHandle` from `androidx.compose.material3` (material3 core), *never* from adaptive layouts.
 
 ## Compose UI Stability
