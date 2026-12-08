@@ -6,7 +6,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,7 +23,7 @@ import com.yasinkacmaz.jetflix.ui.theme.JetflixTheme
 import org.koin.compose.koinInject
 
 val LocalNavigator = compositionLocalOf<JetflixNavigator> { error("No navigator") }
-val LocalDarkTheme = compositionLocalOf { mutableStateOf(false) }
+val LocalDarkTheme = compositionLocalOf { false }
 
 @Composable
 fun JetflixApp(
@@ -53,7 +52,7 @@ fun JetflixApp(
 
     CompositionLocalProvider(
         LocalNavigator provides navigator,
-        LocalDarkTheme provides mutableStateOf(isDarkTheme),
+        LocalDarkTheme provides isDarkTheme,
     ) {
         JetflixTheme(isDarkTheme = isDarkTheme) {
             SetupNavDisplay(backStack = backStack, onBack = { navigator.navigateUp() })

@@ -217,7 +217,7 @@ fun MoviesScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun JetflixAppBar(onSettingsClicked: () -> Unit) {
-    var isDarkTheme by LocalDarkTheme.current
+    val isDarkTheme = LocalDarkTheme.current
     val navigator = LocalNavigator.current
     val iconTint = animateColorAsState(
         if (isDarkTheme) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
