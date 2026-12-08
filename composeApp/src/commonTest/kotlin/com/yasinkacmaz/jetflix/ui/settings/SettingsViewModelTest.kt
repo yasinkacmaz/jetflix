@@ -1,11 +1,11 @@
 package com.yasinkacmaz.jetflix.ui.settings
 
 import com.yasinkacmaz.jetflix.util.FakeStringDataStore
-import com.yasinkacmaz.jetflix.util.PlatformInfo
 import com.yasinkacmaz.jetflix.util.ViewModelTest
 import com.yasinkacmaz.jetflix.util.client.FakeConfigurationClient
 import com.yasinkacmaz.jetflix.util.json
 import com.yasinkacmaz.jetflix.util.test
+import com.yasinkacmaz.jetflix.util.testPlatformInfo
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
@@ -14,9 +14,9 @@ import kotlinx.io.IOException
 class SettingsViewModelTest : ViewModelTest() {
 
     private val configurationService = FakeConfigurationClient()
-    private val languageDataStore = LanguageDataStore(json, FakeStringDataStore())
+    private val defaultLanguage = Language.default(testPlatformInfo.languageCode)
+    private val languageDataStore = LanguageDataStore(json, FakeStringDataStore(), testPlatformInfo)
     private val themeDataStore = ThemeDataStore(FakeStringDataStore())
-    private val platformInfo = PlatformInfo(appVersionName = "2.0.0")
 
     @Test
     fun `Should sort languages by englishName when fetch languages succeed`() = runTest {
@@ -27,21 +27,25 @@ class SettingsViewModelTest : ViewModelTest() {
         val uiStates = settingsViewModel.uiState.test()
 
         val sortedLanguages =
-            listOf(Language.default, Language(englishName = "1", "", ""), Language(englishName = "2", "", ""))
-        uiStates.last() shouldBe
-            SettingsViewModel.UiState(showLoading = false, languages = sortedLanguages, versionName = "2.0.0")
+            listOf(defaultLanguage, Language(englishName = "1", "", ""), Language(englishName = "2", "", ""))
+        uiStates.last() shouldBe SettingsViewModel.UiState(
+            showLoading = false,
+            languages = sortedLanguages,
+            selectedLanguage = defaultLanguage,
+            versionName = "2.0.0",
+        )
     }
 
     @Test
     fun `Should move default language to the first position when fetch languages succeed`() = runTest {
-        val languages = listOf(Language(englishName = "1", "", ""), Language.default)
+        val languages = listOf(Language(englishName = "1", "", ""), defaultLanguage)
         configurationService.languages = languages
 
         val settingsViewModel = createViewModel()
         val uiStates = settingsViewModel.uiState.test()
 
-        uiStates.last().languages.first() shouldBe Language.default
-        uiStates.last().languages.count { it == Language.default } shouldBe 1
+        uiStates.last().languages.first() shouldBe defaultLanguage
+        uiStates.last().languages.count { it == defaultLanguage } shouldBe 1
     }
 
     @Test
@@ -51,7 +55,8 @@ class SettingsViewModelTest : ViewModelTest() {
         val settingsViewModel = createViewModel()
         val uiStates = settingsViewModel.uiState.test()
 
-        uiStates.last() shouldBe SettingsViewModel.UiState(showLoading = false, versionName = "2.0.0")
+        uiStates.last() shouldBe
+            SettingsViewModel.UiState(showLoading = false, selectedLanguage = defaultLanguage, versionName = "2.0.0")
     }
 
     @Test
@@ -103,5 +108,5 @@ class SettingsViewModelTest : ViewModelTest() {
     }
 
     private fun createViewModel() =
-        SettingsViewModel(configurationService, languageDataStore, themeDataStore, platformInfo)
+        SettingsViewModel(configurationService, languageDataStore, themeDataStore, testPlatformInfo)
 }

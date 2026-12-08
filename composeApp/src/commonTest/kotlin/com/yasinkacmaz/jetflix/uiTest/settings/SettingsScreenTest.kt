@@ -19,7 +19,7 @@ class SettingsScreenTest {
 
     @Test
     fun `Should render loading state`() = runComposeUiTest {
-        val uiState = SettingsViewModel.UiState(showLoading = true)
+        val uiState = SettingsViewModel.UiState(showLoading = true, selectedLanguage = defaultLanguage)
 
         setTestContent {
             SettingsScreenContent(uiState = uiState)
@@ -64,7 +64,7 @@ class SettingsScreenTest {
     @Test
     fun `Should render app version`() = runComposeUiTest {
         val versionName = "2.0.0"
-        val uiState = SettingsViewModel.UiState(versionName = versionName)
+        val uiState = SettingsViewModel.UiState(selectedLanguage = defaultLanguage, versionName = versionName)
 
         setTestContent {
             SettingsScreenContent(uiState = uiState)

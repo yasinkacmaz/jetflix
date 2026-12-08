@@ -1,7 +1,6 @@
 package com.yasinkacmaz.jetflix.ui.settings
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.text.intl.Locale
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -13,9 +12,9 @@ data class Language(
     @SerialName("name") val name: String,
 ) {
     companion object {
-        val default = Language(
+        fun default(languageCode: String) = Language(
             englishName = "System default",
-            iso6391 = Locale.current.language,
+            iso6391 = languageCode,
             name = "System default",
         )
     }

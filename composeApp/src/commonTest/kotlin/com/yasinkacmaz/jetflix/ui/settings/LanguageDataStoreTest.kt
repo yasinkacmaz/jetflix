@@ -2,6 +2,7 @@ package com.yasinkacmaz.jetflix.ui.settings
 
 import com.yasinkacmaz.jetflix.util.FakeStringDataStore
 import com.yasinkacmaz.jetflix.util.json
+import com.yasinkacmaz.jetflix.util.testPlatformInfo
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 import kotlinx.coroutines.flow.first
@@ -17,7 +18,7 @@ class LanguageDataStoreTest {
 
         val languageDataStore = createLanguageDataStore()
 
-        languageDataStore.language.first() shouldBe Language.default
+        languageDataStore.language.first() shouldBe Language.default(testPlatformInfo.languageCode)
     }
 
     @Test
@@ -30,5 +31,5 @@ class LanguageDataStoreTest {
         languageDataStore.language.first() shouldBe turkishLanguage
     }
 
-    private fun createLanguageDataStore() = LanguageDataStore(json, fakeStringDataStore)
+    private fun createLanguageDataStore() = LanguageDataStore(json, fakeStringDataStore, testPlatformInfo)
 }

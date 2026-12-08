@@ -1,16 +1,21 @@
 package com.yasinkacmaz.jetflix.ui.settings
 
 import com.yasinkacmaz.jetflix.data.local.LocalDataStore
+import com.yasinkacmaz.jetflix.util.PlatformInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 
-class LanguageDataStore(private val json: Json, private val localDataStore: LocalDataStore) {
+class LanguageDataStore(
+    private val json: Json,
+    private val localDataStore: LocalDataStore,
+    private val platformInfo: PlatformInfo,
+) {
 
     val language: Flow<Language> = localDataStore.get(KEY_LANGUAGE)
         .map { languageString ->
             if (languageString.isNullOrBlank()) {
-                Language.default
+                Language.default(platformInfo.languageCode)
             } else {
                 json.decodeFromString<Language>(languageString)
             }
