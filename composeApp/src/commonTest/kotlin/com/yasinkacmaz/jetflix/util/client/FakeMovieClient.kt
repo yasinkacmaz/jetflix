@@ -12,6 +12,7 @@ import com.yasinkacmaz.jetflix.util.parseJson
 import com.yasinkacmaz.jetflix.util.resource.creditsJson
 import com.yasinkacmaz.jetflix.util.resource.imagesJson
 import com.yasinkacmaz.jetflix.util.resource.movieDetailJson
+import kotlinx.coroutines.delay
 
 class FakeMovieClient : MovieService {
     val genre = Genre(1, "Name")
@@ -23,10 +24,35 @@ class FakeMovieClient : MovieService {
     val moviesResponse = MoviesResponse(1, listOf(MovieResponse(1, "movie", "", "", "", "", "", 1.1, 1)), 1, 1)
     val searchResponse = MoviesResponse(1, listOf(MovieResponse(1, "search", "", "", "", "", "", 1.1, 1)), 1, 1)
 
-    override suspend fun fetchMovies(pageNumber: Int, options: Map<String, String>): MoviesResponse = moviesResponse
+    var fetchMoviesException: Exception? = null
+    var fetchMoviesDelayMillis = 0L
+    var moviesTotalPages = 1
+    val fetchedMoviesPages = mutableListOf<Int>()
+    val searchResponses = mutableMapOf<String, MoviesResponse>()
+    val searchDelaysMillis = mutableMapOf<String, Long>()
+    val searchedQueries = mutableListOf<String>()
 
-    override suspend fun search(pageNumber: Int, searchQuery: String, includeAdult: Boolean): MoviesResponse =
-        searchResponse
+    fun moviesResponse(pageNumber: Int) = moviesResponse.copy(
+        page = pageNumber,
+        movies = moviesResponse.movies.map { it.copy(id = pageNumber) },
+        totalPages = moviesTotalPages,
+    )
+
+    override suspend fun fetchMovies(pageNumber: Int, options: Map<String, String>): MoviesResponse {
+        fetchedMoviesPages += pageNumber
+        delay(fetchMoviesDelayMillis)
+        fetchMoviesException?.let { exception ->
+            fetchMoviesException = null
+            throw exception
+        }
+        return moviesResponse(pageNumber)
+    }
+
+    override suspend fun search(pageNumber: Int, searchQuery: String, includeAdult: Boolean): MoviesResponse {
+        searchedQueries += searchQuery
+        delay(searchDelaysMillis[searchQuery] ?: 0L)
+        return searchResponses[searchQuery] ?: searchResponse
+    }
 
     override suspend fun fetchGenres(): GenresResponse = if (fetchGenresException == null) {
         GenresResponse(listOf(genre))
