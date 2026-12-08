@@ -1,10 +1,5 @@
 package com.yasinkacmaz.jetflix.util
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 
-@OptIn(ExperimentalCoroutinesApi::class)
-val testAppDispatchers = AppDispatchers(
-    main = UnconfinedTestDispatcher(),
-    default = UnconfinedTestDispatcher(),
-)
+fun testAppDispatchers(testDispatcher: TestDispatcher) = AppDispatchers(main = testDispatcher, default = testDispatcher)
