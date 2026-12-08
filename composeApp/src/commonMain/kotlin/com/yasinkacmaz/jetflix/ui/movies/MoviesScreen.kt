@@ -73,9 +73,6 @@ import jetflix.composeapp.generated.resources.settings
 import jetflix.composeapp.generated.resources.settings_content_description
 import jetflix.composeapp.generated.resources.title_filter_bottom_sheet
 import jetflix.composeapp.generated.resources.unable_to_fetch_movies
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -123,13 +120,10 @@ fun MoviesScreen(
         contentWindowInsets = WindowInsets.navigationBars,
         content = { contentPadding ->
             val gridState = rememberLazyGridState()
-            LaunchedEffect(Unit) {
-                merge(*moviesViewModel.stateChanges.toTypedArray())
-                    .onEach {
-                        gridState.scrollToItem(0)
-                        moviesViewModel.refresh()
-                    }
-                    .launchIn(this)
+            LaunchedEffect(pagingState) {
+                if (pagingState is PagingState.Refreshing) {
+                    gridState.scrollToItem(0)
+                }
             }
 
             val navigator = LocalNavigator.current
@@ -197,14 +191,13 @@ fun MoviesScreen(
                 },
             )
 
-            val shouldLoadMore = remember(movies.size) {
+            val shouldLoadMore = remember(movies.size, pagingState) {
                 derivedStateOf {
                     val layoutInfo = gridState.layoutInfo
                     val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
                     movies.isNotEmpty() &&
                         lastVisibleItemIndex >= movies.size - 5 &&
-                        pagingState !is PagingState.Loading &&
-                        pagingState !is PagingState.Error
+                        pagingState is PagingState.Success
                 }
             }
 
