@@ -1,8 +1,8 @@
 package com.yasinkacmaz.jetflix.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -51,12 +51,12 @@ fun SetupNavDisplay(backStack: MutableList<Screen>, onBack: () -> Unit) {
                 }
 
                 is Screen.MovieImages -> NavEntry(key) {
-                    val uiState by movieDetailViewModel(key.movieId).uiState.collectAsState()
+                    val uiState by movieDetailViewModel(key.movieId).uiState.collectAsStateWithLifecycle()
                     ImagesScreen(uiState.images, key.initialPage)
                 }
 
                 is Screen.MovieCast -> NavEntry(key) {
-                    val uiState by movieDetailViewModel(key.movieId).uiState.collectAsState()
+                    val uiState by movieDetailViewModel(key.movieId).uiState.collectAsStateWithLifecycle()
                     PeopleGridScreen(
                         stringResource(Res.string.title_cast, uiState.movieDetail?.title.orEmpty()),
                         uiState.credits.cast,
@@ -64,7 +64,7 @@ fun SetupNavDisplay(backStack: MutableList<Screen>, onBack: () -> Unit) {
                 }
 
                 is Screen.MovieCrew -> NavEntry(key) {
-                    val uiState by movieDetailViewModel(key.movieId).uiState.collectAsState()
+                    val uiState by movieDetailViewModel(key.movieId).uiState.collectAsStateWithLifecycle()
                     PeopleGridScreen(
                         stringResource(Res.string.title_crew, uiState.movieDetail?.title.orEmpty()),
                         uiState.credits.crew,
