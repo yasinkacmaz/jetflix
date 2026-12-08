@@ -1,26 +1,23 @@
 package com.yasinkacmaz.jetflix.ui.movies
 
 import com.yasinkacmaz.jetflix.data.service.MovieService
-import com.yasinkacmaz.jetflix.ui.filter.FilterDataStore
+import com.yasinkacmaz.jetflix.ui.filter.FilterState
 import com.yasinkacmaz.jetflix.ui.filter.MovieRequestOptionsMapper
 import com.yasinkacmaz.jetflix.ui.movies.movie.Movie
 import com.yasinkacmaz.jetflix.ui.movies.movie.MovieMapper
 import com.yasinkacmaz.jetflix.util.runSuspendCatching
-import kotlinx.coroutines.flow.first
 
 class MoviesPagingSource(
     private val movieService: MovieService,
-    private val filterDataStore: FilterDataStore,
     private val movieMapper: MovieMapper,
     private val movieRequestOptionsMapper: MovieRequestOptionsMapper,
 ) {
 
-    suspend fun load(page: Int, searchQuery: String = ""): LoadResult = runSuspendCatching {
-        val options = movieRequestOptionsMapper.map(filterDataStore.filterState.first())
+    suspend fun load(page: Int, searchQuery: String, filterState: FilterState): LoadResult = runSuspendCatching {
         val moviesResponse = if (searchQuery.isNotBlank()) {
             movieService.search(page, searchQuery)
         } else {
-            movieService.fetchMovies(page, options)
+            movieService.fetchMovies(page, movieRequestOptionsMapper.map(filterState))
         }
         val movies = moviesResponse.movies.map(movieMapper::map)
         LoadResult(

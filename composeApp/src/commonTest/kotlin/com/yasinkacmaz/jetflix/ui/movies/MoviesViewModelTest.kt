@@ -24,7 +24,6 @@ class MoviesViewModelTest : ViewModelTest() {
     private val movieRequestOptionsMapper = MovieRequestOptionsMapper()
     private val moviesPagingSource = MoviesPagingSource(
         movieService,
-        filterDataStore,
         movieMapper,
         movieRequestOptionsMapper,
     )

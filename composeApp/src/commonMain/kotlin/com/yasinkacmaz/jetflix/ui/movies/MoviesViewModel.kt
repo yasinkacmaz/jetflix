@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningReduce
@@ -112,7 +113,11 @@ class MoviesViewModel(
 
     private fun fetchMovies(page: Int) {
         viewModelScope.launch {
-            val loadResult = moviesPagingSource.load(page, uiState.value.searchQuery)
+            val loadResult = moviesPagingSource.load(
+                page,
+                uiState.value.searchQuery,
+                filterDataStore.filterState.first(),
+            )
             uiState.update { state ->
                 val pagingState = if (loadResult.error != null) {
                     PagingState.Error(loadResult.error)
