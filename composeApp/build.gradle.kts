@@ -118,6 +118,12 @@ kotlin {
             }
         }
 
+        getByName("desktopTest") {
+            dependencies {
+                implementation(libs.koin.test)
+            }
+        }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
