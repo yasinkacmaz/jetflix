@@ -89,16 +89,13 @@ class MoviesViewModel(
             if (loadResult.error != null) {
                 state.copy(pagingState = PagingState.Error(loadResult.error))
             } else {
-                val movies = when {
-                    loadResult.movies.isEmpty() -> state.movies
-                    page == 1 -> loadResult.movies
-                    else -> state.movies + loadResult.movies
-                }
+                val movies = if (page == 1) loadResult.movies else state.movies + loadResult.movies
                 state.copy(
                     movies = movies.distinctBy { it.id },
                     pagingState = PagingState.Success,
+                    resultsQuery = params.searchQuery,
                     page = page,
-                    isLastPage = loadResult.isLastPage,
+                    isLastPage = loadResult.isLastPage || loadResult.movies.isEmpty(),
                 )
             }
         }

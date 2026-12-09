@@ -28,6 +28,7 @@ class FakeMovieClient : MovieService {
     var fetchMoviesDelayMillis = 0L
     var moviesTotalPages = 1
     val fetchedMoviesPages = mutableListOf<Int>()
+    val emptyMoviesPages = mutableSetOf<Int>()
     val searchResponses = mutableMapOf<String, MoviesResponse>()
     val searchDelaysMillis = mutableMapOf<String, Long>()
     val searchedQueries = mutableListOf<String>()
@@ -45,7 +46,8 @@ class FakeMovieClient : MovieService {
             fetchMoviesException = null
             throw exception
         }
-        return moviesResponse(pageNumber)
+        val response = moviesResponse(pageNumber)
+        return if (pageNumber in emptyMoviesPages) response.copy(movies = emptyList()) else response
     }
 
     override suspend fun search(pageNumber: Int, searchQuery: String, includeAdult: Boolean): MoviesResponse {

@@ -243,6 +243,56 @@ class MoviesViewModelTest : ViewModelTest() {
         moviesViewModel.uiState.value.movies shouldBe moviesOfPages(1, 2)
     }
 
+    @Test
+    fun `Should clear movies and keep the searched query when a search has no results`() = runTest {
+        movieService.searchResponses["nothing"] = movieService.searchResponse.copy(movies = emptyList())
+        val moviesViewModel = createViewModel()
+        advanceUntilIdle()
+
+        moviesViewModel.onSearch(" nothing ")
+        advanceUntilIdle()
+        moviesViewModel.onSearch(" nothing else")
+
+        val uiState = moviesViewModel.uiState.value
+        uiState.movies.shouldBeEmpty()
+        uiState.pagingState shouldBe PagingState.Success
+        uiState.resultsQuery shouldBe "nothing"
+        uiState.isLastPage shouldBe true
+    }
+
+    @Test
+    fun `Should clear movies without a results query when filtered movies are empty`() = runTest {
+        val moviesViewModel = createViewModel()
+        advanceUntilIdle()
+        movieService.emptyMoviesPages += 1
+
+        filterDataStore.onFilterStateChanged(FilterState(sortBy = SortBy.VOTE_AVERAGE))
+        advanceUntilIdle()
+
+        val uiState = moviesViewModel.uiState.value
+        uiState.movies.shouldBeEmpty()
+        uiState.pagingState shouldBe PagingState.Success
+        uiState.resultsQuery shouldBe ""
+    }
+
+    @Test
+    fun `Should keep movies and stop paging when a later page is empty`() = runTest {
+        movieService.moviesTotalPages = 3
+        movieService.emptyMoviesPages += 2
+        val moviesViewModel = createViewModel()
+        advanceUntilIdle()
+
+        moviesViewModel.loadMore()
+        advanceUntilIdle()
+        moviesViewModel.loadMore()
+        advanceUntilIdle()
+
+        movieService.fetchedMoviesPages shouldBe listOf(1, 2)
+        moviesViewModel.uiState.value.movies shouldBe moviesOfPages(1)
+        moviesViewModel.uiState.value.isLastPage shouldBe true
+        moviesViewModel.uiState.value.pagingState shouldBe PagingState.Success
+    }
+
     private fun createViewModel() = MoviesViewModel(filterDataStore, languageDataStore, moviesPagingSource)
 
     private fun moviesOfPages(vararg pages: Int): List<Movie> = pages.flatMap {

@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasinkacmaz.jetflix.LocalDarkTheme
@@ -69,6 +70,8 @@ import jetflix.composeapp.generated.resources.fetching_movies
 import jetflix.composeapp.generated.resources.filter_list
 import jetflix.composeapp.generated.resources.highlight_off
 import jetflix.composeapp.generated.resources.ic_jetflix
+import jetflix.composeapp.generated.resources.no_movies_found
+import jetflix.composeapp.generated.resources.no_results_for_query
 import jetflix.composeapp.generated.resources.search
 import jetflix.composeapp.generated.resources.search_movies
 import jetflix.composeapp.generated.resources.settings
@@ -206,7 +209,25 @@ fun MoviesScreenContent(
                             }
                         }
 
-                        else -> {}
+                        is PagingState.Success -> {
+                            if (movies.isEmpty()) {
+                                item(span = fullWidthSpan) {
+                                    val message = if (uiState.resultsQuery.isEmpty()) {
+                                        stringResource(Res.string.no_movies_found)
+                                    } else {
+                                        stringResource(Res.string.no_results_for_query, uiState.resultsQuery)
+                                    }
+                                    Text(
+                                        text = message,
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.s),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+
+                        is PagingState.Refreshing -> {}
                     }
                 },
             )
