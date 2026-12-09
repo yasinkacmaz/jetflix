@@ -4,8 +4,11 @@ on:
   workflow_dispatch:
 jobs:
   ktlint:
-    timeout-minutes: 5
+    timeout-minutes: 10
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -14,9 +17,35 @@ jobs:
         with:
           distribution: 'corretto'
           java-version: '21'
-      - name: 🐶 Run Ktlint and Report with Review Dog
-        uses: ScaCap/action-ktlint@master
+      - name: 🔍 Detect Cache Key And Paths
+        id: gradle-cache
+        uses: actions/github-script@v9
         with:
-          github_token: ${{ secrets.github_token }}
-          reporter: github-pr-review
-          fail_on_error: true
+          script: |
+            const cacheDetectorScriptPath = '/./.github/scripts/gradle-cache-detector.js'
+            const cacheDetectorScript = require(`${process.env.GITHUB_WORKSPACE}${cacheDetectorScriptPath}`)
+            await cacheDetectorScript({core});
+      - name: 🐘 Fetch gradle cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.gradle-cache.outputs['gradle-cache-paths'] }}
+          key: ${{ steps.gradle-cache.outputs['gradle-cache-key'] }}
+      - name: Run ktlint
+        run: ./gradlew ktlintCheck --continue
+      - name: Setup reviewdog
+        if: ${{ failure() && github.event_name == 'pull_request' }}
+        uses: reviewdog/action-setup@v1
+      - name: 🐶 Report ktlint findings with reviewdog
+        if: ${{ failure() && github.event_name == 'pull_request' }}
+        env:
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # One reviewdog run for all reports: every run deletes its earlier comments that are not in its input.
+          # The reports contain absolute paths; the pull request diff uses paths relative to the repository.
+          {
+            echo '<checkstyle version="8.0">'
+            find . -path '*/build/reports/ktlint/*' -name '*Check.xml' -exec cat {} + |
+              grep -v -e '<?xml' -e '<checkstyle' -e '</checkstyle>' |
+              sed "s#$GITHUB_WORKSPACE/##g"
+            echo '</checkstyle>'
+          } | reviewdog -f=checkstyle -name=ktlint -reporter=github-pr-review -filter-mode=added
