@@ -8,6 +8,7 @@ data class MoviesUiState(
     val movies: List<Movie> = emptyList(),
     val pagingState: PagingState = PagingState.Loading,
     val searchQuery: String = "",
+    val resultsQuery: String = "",
     val page: Int = 0,
     val isLastPage: Boolean = false,
 )

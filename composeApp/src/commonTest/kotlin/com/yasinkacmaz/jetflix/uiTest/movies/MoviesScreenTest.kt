@@ -52,6 +52,21 @@ class MoviesScreenTest {
     }
 
     @Test
+    fun `Should render empty state with the query the results belong to`() = runComposeUiTest {
+        val uiState = MoviesUiState(
+            pagingState = PagingState.Success,
+            searchQuery = "typed query",
+            resultsQuery = "searched query",
+        )
+
+        setTestContent {
+            MoviesScreenContent(uiState = uiState)
+        }
+
+        onNodeWithText("No results for \"searched query\"", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `Should call retry when try again clicked in error state`() = runComposeUiTest {
         var retryCount = 0
 
