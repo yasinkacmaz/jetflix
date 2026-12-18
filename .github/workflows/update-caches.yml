@@ -7,6 +7,9 @@ jobs:
   update-caches:
     timeout-minutes: 15
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -15,22 +18,6 @@ jobs:
         with:
           distribution: 'corretto'
           java-version: '21'
-      - name: 📦💥 Cleanup Existing Caches
-        run: |
-          gh extension install actions/gh-actions-cache
-          set +e
-          echo "Deleting caches for branch: $BRANCH"
-          cacheKeysForBranch=$(gh actions-cache list -R $REPO -B $BRANCH -L 100 | cut -f 1 )
-          for cacheKey in $cacheKeysForBranch
-          do
-              gh actions-cache delete $cacheKey -R $REPO -B $BRANCH --confirm
-              echo "Deleted $cacheKey"
-          done
-          echo "Successfully deleted caches"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
       - name: 🔍 Detect Cache Key And Paths
         id: gradle-cache
         uses: actions/github-script@v9
@@ -41,6 +28,12 @@ jobs:
             await cacheDetectorScript({core});
       - name: 🚧 Build
         run: ./gradlew --no-configuration-cache composeApp:desktopJar --continue
+      - name: 📦💥 Cleanup Existing Caches
+        run: gh cache delete --all --repo "$REPO" --ref "refs/heads/$BRANCH" --succeed-on-no-caches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
       - name: 💾 🐘 Save Gradle Cache
         uses: actions/cache/save@v6
         with:
@@ -52,6 +45,7 @@ jobs:
           path: ${{ steps.gradle-cache.outputs['build-cache-paths'] }}
           key: ${{ steps.gradle-cache.outputs['build-cache-key'] }}
       - name: 💌 Send email report
+        if: always()
         uses: actions/github-script@v9
         env:
           MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
