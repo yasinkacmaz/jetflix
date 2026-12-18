@@ -19,7 +19,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'corretto'
-          java-version: '21'
+          java-version: '25'
       - name: 🌐Build wasm package
         run: ./gradlew wasmJsBrowserDistribution
       - name: 🌐Upload pages artifact
