@@ -58,4 +58,4 @@ jobs:
             const report = await reportGeneratorScript({github, context})
             const mailSenderScriptPath = '/./.github/scripts/report-mail-sender.js'
             const mailSenderScript = require(`${process.env.GITHUB_WORKSPACE}${mailSenderScriptPath}`)
-            mailSenderScript(subject, report)
+            await mailSenderScript(subject, report)
