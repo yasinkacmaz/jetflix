@@ -30,6 +30,7 @@ jobs:
         with:
           path: ${{ steps.gradle-cache.outputs['gradle-cache-paths'] }}
           key: ${{ steps.gradle-cache.outputs['gradle-cache-key'] }}
+          restore-keys: linux-gradle-
       - name: Run ktlint
         run: ./gradlew ktlintCheck --continue
       - name: Setup reviewdog
