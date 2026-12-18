@@ -35,7 +35,7 @@ jobs:
             const cacheDetectorScript = require(`${process.env.GITHUB_WORKSPACE}${cacheDetectorScriptPath}`)
             await cacheDetectorScript({core});
       - name: 🚧 Build
-        run: ./gradlew --no-configuration-cache composeApp:desktopJar --continue
+        run: ./gradlew --no-configuration-cache composeApp:desktopJar composeApp:compileTestKotlinDesktop --continue
       - name: 📦💥 Cleanup Existing Caches
         run: gh cache delete --all --repo "$REPO" --ref "refs/heads/$BRANCH" --succeed-on-no-caches
         env:
