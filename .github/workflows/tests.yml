@@ -6,6 +6,10 @@ jobs:
   tests:
     timeout-minutes: 10
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -37,7 +41,7 @@ jobs:
           xvfb-run --auto-servernum --server-args='-screen 0 720x1280x24' ./gradlew --no-configuration-cache desktopTest --continue
       - name: Publish Test Results
         uses: EnricoMi/publish-unit-test-result-action@v2
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           check_name: Test Results
