@@ -30,7 +30,7 @@ jobs:
             const report = require('fs').readFileSync('build/dependencyUpdates/dependency_update_report.txt', 'utf8')
             const mailSenderScriptPath = '/./.github/scripts/report-mail-sender.js'
             const mailSenderScript = require(`${process.env.GITHUB_WORKSPACE}${mailSenderScriptPath}`)
-            mailSenderScript(subject, report)
+            await mailSenderScript(subject, report)
       - name: Share dependency update reports
         uses: actions/upload-artifact@v7
         with:

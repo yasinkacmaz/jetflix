@@ -1,9 +1,9 @@
-module.exports = (subject, report) => {
+module.exports = async (subject, report) => {
     const execSync = require('child_process').execSync
     execSync(`npm install nodemailer`)
     const nodemailer = require('nodemailer')
     const transporter = nodemailer.createTransport({
-        service: "Hotmail",
+        service: "gmail",
         auth: {
             user: `${process.env.MAIL_USERNAME}`,
             pass: `${process.env.MAIL_PASSWORD}`
@@ -20,9 +20,5 @@ module.exports = (subject, report) => {
         text: `${report}`
     };
 
-    transporter.sendMail(mailOptions, (error, info) => {
-        if (error) {
-            console.log(error)
-        }
-    });
+    await transporter.sendMail(mailOptions)
 }
