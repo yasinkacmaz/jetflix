@@ -3,6 +3,14 @@ on:
   schedule:
     - cron: "37 13 * * SAT"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - gradle/wrapper/gradle-wrapper.properties
+      - gradle/libs.versions.toml
+concurrency:
+  group: update-caches
+  cancel-in-progress: false
 jobs:
   update-caches:
     timeout-minutes: 15

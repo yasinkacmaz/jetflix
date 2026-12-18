@@ -31,6 +31,7 @@ jobs:
         with:
           path: ${{ steps.gradle-cache.outputs['gradle-cache-paths'] }}
           key: ${{ steps.gradle-cache.outputs['gradle-cache-key'] }}
+          restore-keys: linux-gradle-
       - name: 🐘 Fetch build cache
         uses: actions/cache/restore@v6
         with:
